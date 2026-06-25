@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>投资分析 · TZFX</title>
+    <script src="/static/js/react.production.min.js"></script>
+    <script src="/static/js/react-dom.production.min.js"></script>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', 'Microsoft YaHei', sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+            min-height: 100vh;
+        }
+        .gain { color: #dc2626; }
+        .loss { color: #16a34a; }
+
+        .login-wrap {
+            min-height: 100vh; display: flex; align-items: center;
+            justify-content: center; padding: 24px 16px;
+            background: linear-gradient(135deg, #f0f7ff 0%, #e8eeff 100%);
+        }
+        .login-box { width: 100%; max-width: 360px; }
+        .login-brand { text-align: center; margin-bottom: 28px; }
+        .login-icon {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 60px; height: 60px; background: #2563eb; border-radius: 16px;
+            margin-bottom: 14px; box-shadow: 0 8px 20px rgba(37,99,235,.3);
+        }
+        .login-title { font-size: 22px; font-weight: 700; color: #0f172a; }
+        .login-sub { font-size: 13px; color: #94a3b8; margin-top: 4px; }
+        .login-card {
+            background: #fff; border-radius: 20px; border: 1px solid #e2e8f0;
+            padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,.06);
+        }
+        .field { margin-bottom: 16px; }
+        .field label { display: block; font-size: 13px; font-weight: 500; color: #475569; margin-bottom: 6px; }
+        .field input {
+            width: 100%; padding: 12px 16px; border: 1px solid #cbd5e1; border-radius: 12px;
+            font-size: 14px; color: #0f172a; outline: none;
+            transition: border-color .2s, box-shadow .2s; background: #fff;
+            -webkit-appearance: none;
+        }
+        .field input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,.15); }
+        .login-err {
+            background: #fef2f2; border: 1px solid #fecaca; color: #dc2626;
+            padding: 10px 14px; border-radius: 10px; font-size: 13px; margin-bottom: 16px;
+        }
+        .btn-primary {
+            width: 100%; padding: 13px; background: #2563eb; color: #fff;
+            font-size: 15px; font-weight: 600; border: none; border-radius: 12px;
+            cursor: pointer; transition: background .2s;
+        }
+        .btn-primary:hover { background: #1d4ed8; }
+        .btn-primary:disabled { opacity: .6; cursor: default; }
+
+        .site-header {
+            background: #fff; border-bottom: 1px solid #e2e8f0;
+            position: sticky; top: 0; z-index: 20;
+        }
+        .header-inner {
+            max-width: 720px; margin: 0 auto; padding: 0 16px;
+            height: 56px; display: flex; align-items: center; justify-content: space-between;
+        }
+        .header-brand { display: flex; align-items: center; gap: 10px; }
+        .header-logo {
+            width: 30px; height: 30px; background: #2563eb; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .header-title { font-size: 16px; font-weight: 700; color: #0f172a; }
+        .header-tag { font-size: 11px; color: #94a3b8; }
+        .btn-logout {
+            font-size: 13px; color: #64748b; background: none;
+            border: 1px solid #e2e8f0; padding: 6px 14px; border-radius: 8px; cursor: pointer;
+        }
+        .btn-logout:hover { color: #dc2626; border-color: #fca5a5; background: #fef2f2; }
+
+        .main-wrap { max-width: 720px; margin: 0 auto; padding: 20px 16px; }
+        .loading { text-align: center; padding: 80px 0; color: #94a3b8; font-size: 14px; }
+
+        .section-card {
+            background: #fff; border-radius: 20px; border: 1px solid #e2e8f0;
+            padding: 20px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.04);
+        }
+        .section-head { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+        .section-bar { width: 4px; height: 20px; border-radius: 2px; flex-shrink: 0; }
+        .bar-blue { background: #2563eb; }
+        .bar-indigo { background: #6366f1; }
+        .section-title { font-size: 15px; font-weight: 700; color: #0f172a; }
+
+        .table-scroll { overflow-x: auto; margin: 0 -4px; -webkit-overflow-scrolling: touch; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 480px; }
+        thead th {
+            padding: 0 4px 10px; font-size: 11px; font-weight: 500; color: #94a3b8;
+            text-transform: uppercase; letter-spacing: .05em;
+            border-bottom: 1px solid #f1f5f9; white-space: nowrap; text-align: right;
+        }
+        thead th:first-child { text-align: left; }
+        tbody tr { border-bottom: 1px solid #f8fafc; }
+        tbody tr:last-child { border-bottom: none; }
+        tbody tr:hover { background: rgba(241,245,249,.7); }
+        td { padding: 12px 4px; vertical-align: middle; text-align: right; }
+        td:first-child { text-align: left; }
+        .cell-name { font-weight: 500; color: #0f172a; line-height: 1.3; }
+        .cell-code { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+        .num { font-weight: 600; }
+
+        .score-wrap { display: flex; align-items: center; gap: 8px; }
+        .score-track { flex: 1; height: 6px; background: #f1f5f9; border-radius: 9999px; overflow: hidden; min-width: 48px; }
+        .score-fill { height: 100%; border-radius: 9999px; }
+        .fill-blue  { background: #3b82f6; }
+        .fill-amber { background: #f59e0b; }
+        .fill-gray  { background: #cbd5e1; }
+        .badge { font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 6px; border: 1px solid; flex-shrink: 0; }
+        .badge-blue  { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+        .badge-amber { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+        .badge-gray  { background: #f8fafc; color: #64748b; border-color: #e2e8f0; }
+
+        .pct-low  { color: #4f46e5; font-weight: 500; }
+        .pct-mid  { color: #d97706; }
+        .pct-high { color: #94a3b8; }
+
+        .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+        @media (min-width: 560px) { .stat-grid { grid-template-columns: repeat(4, 1fr); } }
+        .stat-card { background: #f8fafc; border-radius: 14px; padding: 14px; }
+        .stat-label { font-size: 11px; color: #94a3b8; margin-bottom: 4px; }
+        .stat-value { font-size: 20px; font-weight: 700; line-height: 1.2; color: #0f172a; }
+        .stat-sub { font-size: 11px; color: #94a3b8; margin-top: 3px; }
+
+        tfoot tr { border-top: 2px solid #e2e8f0; }
+        tfoot td { padding: 12px 4px; font-weight: 700; font-size: 13px; color: #0f172a; }
+        tfoot td:first-child { font-weight: 600; color: #475569; }
+        .note { font-size: 11px; color: #94a3b8; margin-top: 12px; line-height: 1.6; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script>
+    'use strict';
+
+    var R  = React;
+    var RD = ReactDOM;
+    var ce = R.createElement;
+
+    var useState   = R.useState;
+    var useEffect  = R.useEffect;
+
+    // ── helpers ────────────────────────────────────────────
+    function fmtMoney(n) { return (n / 10000).toFixed(2) + '万'; }
+    function fmtPct(n, plus)  {
+        if (plus === undefined) plus = true;
+        return (n > 0 && plus ? '+' : '') + n.toFixed(2) + '%';
+    }
+    function gainLoss(v) { return v >= 0 ? 'gain' : 'loss'; }
+    function pctCls(p)   { return p <= 30 ? 'pct-low' : p <= 55 ? 'pct-mid' : 'pct-high'; }
+
+    // ── ScoreBar ───────────────────────────────────────────
+    function ScoreBar(props) {
+        var score   = props.score;
+        var fillCls  = score >= 75 ? 'fill-blue'  : score >= 60 ? 'fill-amber'  : 'fill-gray';
+        var badgeCls = score >= 75 ? 'badge-blue' : score >= 60 ? 'badge-amber' : 'badge-gray';
+        return ce('div', {className: 'score-wrap'},
+            ce('div', {className: 'score-track'},
+                ce('div', {className: 'score-fill ' + fillCls, style: {width: score + '%'}})
+            ),
+            ce('span', {className: 'badge ' + badgeCls}, score)
+        );
+    }
+
+    // ── IndexSection ───────────────────────────────────────
+    function IndexSection(props) {
+        var data = props.data;
+        return ce('div', {className: 'section-card'},
+            ce('div', {className: 'section-head'},
+                ce('div', {className: 'section-bar bar-blue'}),
+                ce('h2',  {className: 'section-title'}, '主流指数投资价值')
+            ),
+            ce('div', {className: 'table-scroll'},
+                ce('table', null,
+                    ce('thead', null,
+                        ce('tr', null,
+                            ce('th', null, '指数'),
+                            ce('th', null, '近一年涨跌'),
+                            ce('th', null, 'PE百分位'),
+                            ce('th', null, 'PB百分位'),
+                            ce('th', {style: {width: '130px'}}, '投资价值')
+                        )
+                    ),
+                    ce('tbody', null,
+                        data.map(function(item) {
+                            return ce('tr', {key: item.code},
+                                ce('td', null,
+                                    ce('div', {className: 'cell-name'}, item.name),
+                                    ce('div', {className: 'cell-code'}, item.code)
+                                ),
+                                ce('td', {className: 'num ' + gainLoss(item.yearReturn)}, fmtPct(item.yearReturn)),
+                                ce('td', {className: pctCls(item.pePct)}, item.pePct + '%'),
+                                ce('td', {className: pctCls(item.pbPct)}, item.pbPct + '%'),
+                                ce('td', null, ce(ScoreBar, {score: item.score}))
+                            );
+                        })
+                    )
+                )
+            ),
+            ce('p', {className: 'note'}, '* PE/PB百分位为近10年历史分位，分位越低说明估值越低（蓝色标注）；投资价值分数越高代表当前性价比越高')
+        );
+    }
+
+    // ── StatCard ───────────────────────────────────────────
+    function StatCard(props) {
+        return ce('div', {className: 'stat-card'},
+            ce('div', {className: 'stat-label'}, props.label),
+            ce('div', {className: 'stat-value ' + (props.cls || '')}, props.value),
+            props.sub ? ce('div', {className: 'stat-sub'}, props.sub) : null
+        );
+    }
+
+    // ── PortfolioSection ───────────────────────────────────
+    function PortfolioSection(props) {
+        var s        = props.data.summary;
+        var holdings = props.data.holdings;
+        var totalCost   = holdings.reduce(function(a, h) { return a + h.cost; }, 0);
+        var totalValue  = holdings.reduce(function(a, h) { return a + h.currentValue; }, 0);
+        var totalProfit = totalValue - totalCost;
+
+        return ce('div', {className: 'section-card'},
+            ce('div', {className: 'section-head'},
+                ce('div', {className: 'section-bar bar-indigo'}),
+                ce('h2',  {className: 'section-title'}, '实证组合持仓')
+            ),
+            ce('div', {className: 'stat-grid'},
+                ce(StatCard, {label: '持仓总市值',  value: fmtMoney(s.totalValue),       sub: '成本 ' + fmtMoney(s.totalCost)}),
+                ce(StatCard, {label: '累计盈利',    value: (s.profit >= 0 ? '+' : '') + fmtMoney(s.profit), cls: gainLoss(s.profit), sub: fmtPct(s.profitRate) + ' 总收益'}),
+                ce(StatCard, {label: '年化收益率',  value: fmtPct(s.annualizedReturn),   cls: gainLoss(s.annualizedReturn)}),
+                ce(StatCard, {label: '持仓时长',    value: s.duration,                   sub: '自 ' + s.startDate})
+            ),
+            ce('div', {className: 'table-scroll'},
+                ce('table', null,
+                    ce('thead', null,
+                        ce('tr', null,
+                            ce('th', null, '持仓标的'),
+                            ce('th', null, '成本'),
+                            ce('th', null, '市值'),
+                            ce('th', null, '盈亏'),
+                            ce('th', null, '涨跌幅')
+                        )
+                    ),
+                    ce('tbody', null,
+                        holdings.map(function(h) {
+                            var profit = h.currentValue - h.cost;
+                            return ce('tr', {key: h.code},
+                                ce('td', null,
+                                    ce('div', {className: 'cell-name'}, h.name),
+                                    ce('div', {className: 'cell-code'}, h.code)
+                                ),
+                                ce('td', {style: {color: '#64748b'}}, fmtMoney(h.cost)),
+                                ce('td', {style: {fontWeight: 600, color: '#0f172a'}}, fmtMoney(h.currentValue)),
+                                ce('td', {className: 'num ' + gainLoss(profit)},
+                                    (profit >= 0 ? '+' : '') + fmtMoney(profit)
+                                ),
+                                ce('td', {className: 'num ' + gainLoss(h.returnRate)}, fmtPct(h.returnRate))
+                            );
+                        })
+                    ),
+                    ce('tfoot', null,
+                        ce('tr', null,
+                            ce('td', null, '合 计'),
+                            ce('td', {style: {color: '#475569'}}, fmtMoney(totalCost)),
+                            ce('td', null, fmtMoney(totalValue)),
+                            ce('td', {className: 'num ' + gainLoss(totalProfit)},
+                                (totalProfit >= 0 ? '+' : '') + fmtMoney(totalProfit)
+                            ),
+                            ce('td', null)
+                        )
+                    )
+                )
+            )
+        );
+    }
+
+    // ── Dashboard ──────────────────────────────────────────
+    function Dashboard(props) {
+        var onLogout = props.onLogout;
+        var indexState     = useState(null);
+        var indexes        = indexState[0];
+        var setIndexes     = indexState[1];
+        var portState      = useState(null);
+        var portfolio      = portState[0];
+        var setPortfolio   = portState[1];
+        var loadState      = useState(true);
+        var loading        = loadState[0];
+        var setLoading     = loadState[1];
+
+        useEffect(function() {
+            Promise.all([
+                fetch('/api/indexes').then(function(r)  { return r.json(); }),
+                fetch('/api/portfolio').then(function(r) { return r.json(); })
+            ]).then(function(results) {
+                setIndexes(results[0]);
+                setPortfolio(results[1]);
+                setLoading(false);
+            }).catch(function() { setLoading(false); });
+        }, []);
+
+        function doLogout() {
+            fetch('/api/logout', {method: 'POST'}).then(function() { onLogout(); });
+        }
+
+        return ce('div', null,
+            ce('header', {className: 'site-header'},
+                ce('div', {className: 'header-inner'},
+                    ce('div', {className: 'header-brand'},
+                        ce('div', {className: 'header-logo'},
+                            ce('svg', {xmlns: 'http://www.w3.org/2000/svg', width: 16, height: 16, fill: 'none', viewBox: '0 0 24 24', stroke: '#fff', strokeWidth: 2.5},
+                                ce('path', {strokeLinecap: 'round', strokeLinejoin: 'round', d: 'M13 7h8m0 0v8m0-8l-8 8-4-4-6 6'})
+                            )
+                        ),
+                        ce('span', {className: 'header-title'}, '投资分析'),
+                        ce('span', {className: 'header-tag'},   'TZFX')
+                    ),
+                    ce('button', {className: 'btn-logout', onClick: doLogout}, '退出')
+                )
+            ),
+            ce('main', {className: 'main-wrap'},
+                loading
+                    ? ce('div', {className: 'loading'}, '数据加载中...')
+                    : ce('div', null,
+                        indexes   ? ce(IndexSection,   {data: indexes})   : null,
+                        portfolio ? ce(PortfolioSection, {data: portfolio}) : null
+                      )
+            )
+        );
+    }
+
+    // ── Login ──────────────────────────────────────────────
+    function Login(props) {
+        var onLogin   = props.onLogin;
+        var formState = useState({username: '', password: ''});
+        var form      = formState[0];
+        var setForm   = formState[1];
+        var errState  = useState('');
+        var err       = errState[0];
+        var setErr    = errState[1];
+        var busyState = useState(false);
+        var busy      = busyState[0];
+        var setBusy   = busyState[1];
+
+        function handleSubmit(e) {
+            e.preventDefault();
+            setBusy(true);
+            setErr('');
+            fetch('/api/login', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(form)
+            }).then(function(r) {
+                if (r.ok) { onLogin(); return; }
+                return r.json().then(function(d) { setErr(d.message || '登录失败'); });
+            }).catch(function() {
+                setErr('网络异常，请重试');
+            }).finally(function() {
+                setBusy(false);
+            });
+        }
+
+        return ce('div', {className: 'login-wrap'},
+            ce('div', {className: 'login-box'},
+                ce('div', {className: 'login-brand'},
+                    ce('div', {className: 'login-icon'},
+                        ce('svg', {xmlns: 'http://www.w3.org/2000/svg', width: 28, height: 28, fill: 'none', viewBox: '0 0 24 24', stroke: '#fff', strokeWidth: 2},
+                            ce('path', {strokeLinecap: 'round', strokeLinejoin: 'round', d: 'M13 7h8m0 0v8m0-8l-8 8-4-4-6 6'})
+                        )
+                    ),
+                    ce('div', {className: 'login-title'}, '投资分析平台'),
+                    ce('div', {className: 'login-sub'},   'TZFX · Investment Analytics')
+                ),
+                ce('div', {className: 'login-card'},
+                    ce('form', {onSubmit: handleSubmit},
+                        ce('div', {className: 'field'},
+                            ce('label', null, '用户名'),
+                            ce('input', {
+                                type: 'text', required: true, autoComplete: 'username',
+                                placeholder: '请输入用户名', value: form.username,
+                                onChange: function(e) { setForm({username: e.target.value, password: form.password}); }
+                            })
+                        ),
+                        ce('div', {className: 'field'},
+                            ce('label', null, '密码'),
+                            ce('input', {
+                                type: 'password', required: true, autoComplete: 'current-password',
+                                placeholder: '请输入密码', value: form.password,
+                                onChange: function(e) { setForm({username: form.username, password: e.target.value}); }
+                            })
+                        ),
+                        err ? ce('div', {className: 'login-err'}, err) : null,
+                        ce('button', {type: 'submit', className: 'btn-primary', disabled: busy},
+                            busy ? '登录中...' : '登 录'
+                        )
+                    )
+                )
+            )
+        );
+    }
+
+    // ── App ────────────────────────────────────────────────
+    function App() {
+        var authState = useState('checking');
+        var auth      = authState[0];
+        var setAuth   = authState[1];
+
+        useEffect(function() {
+            fetch('/api/indexes')
+                .then(function(r) { setAuth(r.ok ? 'in' : 'out'); })
+                .catch(function()  { setAuth('out'); });
+        }, []);
+
+        if (auth === 'checking') {
+            return ce('div', {
+                style: {minHeight: '100vh', display: 'flex', alignItems: 'center',
+                        justifyContent: 'center', color: '#94a3b8', fontSize: '14px'}
+            }, '加载中...');
+        }
+        if (auth === 'in') {
+            return ce(Dashboard, {onLogout: function() { setAuth('out'); }});
+        }
+        return ce(Login, {onLogin: function() { setAuth('in'); }});
+    }
+
+    RD.createRoot(document.getElementById('root')).render(ce(App, null));
+    </script>
+</body>
+</html>
